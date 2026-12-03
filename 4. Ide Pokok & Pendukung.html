@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ide Pokok & Ide Pendukung - Kelas 4</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        'edu-blue': '#45c4f9',
+                        'edu-yellow': '#ffdb3a',
+                        'edu-pink': '#ff71a2',
+                        'edu-green': '#4ade80',
+                        'edu-purple': '#a855f7',
+                        'edu-dark': '#334155'
+                    },
+                    boxShadow: {
+                        'bouncy': '0 6px 0 0 rgba(0,0,0,0.2)',
+                        'bouncy-active': '0 2px 0 0 rgba(0,0,0,0.2)'
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 2px, transparent 2px);
+            background-size: 30px 30px;
+            overflow-x: hidden;
+        }
+
+        /* Hilangkan scrollbar tapi tetap bisa scroll */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #45c4f9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #0284c7; }
+
+        /* Komponen Tombol Bouncy */
+        .btn-bouncy {
+            transition: all 0.1s;
+            box-shadow: 0 6px 0 0 rgba(0,0,0,0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        .btn-bouncy:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 0 rgba(0,0,0,0.2);
+        }
+
+        /* Flip Card Styles */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Menyembunyikan section yang tidak aktif */
+        .section-hidden { display: none !important; }
+
+        /* Kustom kuis radio button */
+        .quiz-option input:checked + div {
+            background-color: #ffdb3a;
+            border-color: #eab308;
+            transform: scale(1.02);
+        }
+        
+        /* Sticky Note */
+        .sticky-note {
+            background: #feff9c;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .sticky-note:hover { transform: scale(1.05) rotate(2deg); z-index: 10; }
+    </style>
+</head>
+<body class="text-edu-dark font-sans flex flex-col min-h-screen">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b-4 border-edu-blue px-4 py-3 shadow-sm">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="https://ibb.co.com/tT2SG4Jj" target="_blank" class="transform hover:scale-110 transition-transform">
+                    <img src="https://i.ibb.co.com/W4zQh628/044f42bc-0679-429c-8b7d-dda1948f4b3a.png" alt="Logo RUMPI" class="h-12 w-12 object-contain" border="0">
+                </a>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold text-edu-blue leading-tight">Ide Pokok & Pendukung</h1>
+                    <span class="text-xs md:text-sm font-semibold bg-edu-pink text-white px-2 py-0.5 rounded-full inline-block">Kelas 4 SD - B. Indonesia</span>
+                </div>
+            </div>
+            
+            <div class="flex gap-2">
+                <button onclick="toggleAudio()" id="btnAudio" class="btn-bouncy bg-edu-yellow text-yellow-900 w-12 h-12 rounded-full flex items-center justify-center text-xl">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <button onclick="navigate('home')" class="btn-bouncy bg-edu-blue text-white w-12 h-12 rounded-full flex items-center justify-center text-xl">
+                    <i class="fas fa-home"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 md:p-6 max-w-6xl mx-auto w-full">
+
+        <!-- ==================== MENU UTAMA (HOME) ==================== -->
+        <section id="home" class="spa-section flex flex-col items-center">
+            <div class="bg-white rounded-[3rem] p-8 shadow-xl border-8 border-edu-blue w-full relative overflow-hidden mb-8 text-center">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-edu-yellow rounded-bl-full opacity-50"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 bg-edu-pink rounded-tr-full opacity-50"></div>
+                
+                <h2 class="text-4xl md:text-5xl font-bold text-edu-blue mb-4 relative z-10 animate-float">
+                    Selamat Datang, Detektif Cerita! 🕵️‍♂️✨
+                </h2>
+                <p class="text-lg md:text-xl text-gray-600 mb-8 max-w-2xl mx-auto relative z-10">
+                    Mari belajar menemukan <b>Ide Pokok</b> dan <b>Ide Pendukung</b> di dalam sebuah paragraf. Siapkan kaca pembesarmu, kita akan mengungkap rahasia dalam setiap cerita!
+                </p>
+                <button onclick="navigate('tujuan'); playSound('click')" class="btn-bouncy bg-edu-green text-white text-2xl py-4 px-10 rounded-full inline-flex items-center gap-3 relative z-10 hover:bg-green-500">
+                    Mulai Belajar <i class="fas fa-rocket"></i>
+                </button>
+            </div>
+
+            <!-- Grid Menu -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 w-full">
+                <button onclick="navigate('tujuan')" class="btn-bouncy bg-edu-blue text-white p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-blue-500">
+                    <div class="text-4xl"><i class="fas fa-bullseye"></i></div>
+                    <span class="font-bold">Tujuan Belajar</span>
+                </button>
+                <button onclick="navigate('pemantik')" class="btn-bouncy bg-edu-pink text-white p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-pink-500">
+                    <div class="text-4xl"><i class="fas fa-lightbulb"></i></div>
+                    <span class="font-bold">Pemantik</span>
+                </button>
+                <button onclick="navigate('materi')" class="btn-bouncy bg-edu-yellow text-yellow-900 p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-yellow-400">
+                    <div class="text-4xl"><i class="fas fa-book-open"></i></div>
+                    <span class="font-bold">Materi</span>
+                </button>
+                <button onclick="navigate('simulasi')" class="btn-bouncy bg-edu-green text-white p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-green-500">
+                    <div class="text-4xl"><i class="fas fa-flask"></i></div>
+                    <span class="font-bold">Simulasi</span>
+                </button>
+                <button onclick="navigate('kuis')" class="btn-bouncy bg-edu-purple text-white p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-purple-500">
+                    <div class="text-4xl"><i class="fas fa-tasks"></i></div>
+                    <span class="font-bold">Kuis Seru</span>
+                </button>
+                <button onclick="navigate('game')" class="btn-bouncy bg-orange-400 text-white p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-orange-500">
+                    <div class="text-4xl"><i class="fas fa-gamepad"></i></div>
+                    <span class="font-bold">Game</span>
+                </button>
+                <button onclick="navigate('kesimpulan')" class="btn-bouncy bg-teal-400 text-white p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-teal-500">
+                    <div class="text-4xl"><i class="fas fa-star"></i></div>
+                    <span class="font-bold">Kesimpulan</span>
+                </button>
+                <button onclick="navigate('refleksi')" class="btn-bouncy bg-rose-400 text-white p-6 rounded-3xl flex flex-col items-center gap-3 hover:bg-rose-500">
+                    <div class="text-4xl"><i class="fas fa-comments"></i></div>
+                    <span class="font-bold">Refleksi</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== MENU TUJUAN PEMBELAJARAN ==================== -->
+        <section id="tujuan" class="spa-section section-hidden">
+            <h2 class="text-4xl font-bold text-center text-edu-blue mb-8">🎯 Tujuan Belajar Kita</h2>
+            <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <div class="bg-white rounded-3xl p-6 shadow-xl border-t-8 border-edu-yellow text-center transform hover:-translate-y-2 transition-transform">
+                    <div class="text-6xl mb-4">📖</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Arti Kata Baru</h3>
+                    <p class="text-gray-600">Siswa mampu memahami arti kata-kata baru dalam teks cerita dengan tepat.</p>
+                </div>
+                <div class="bg-white rounded-3xl p-6 shadow-xl border-t-8 border-edu-pink text-center transform hover:-translate-y-2 transition-transform">
+                    <div class="text-6xl mb-4">💡</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Paham Pengertian</h3>
+                    <p class="text-gray-600">Siswa mampu menjelaskan pengertian dan ciri-ciri Ide Pokok serta Ide Pendukung.</p>
+                </div>
+                <div class="bg-white rounded-3xl p-6 shadow-xl border-t-8 border-edu-green text-center transform hover:-translate-y-2 transition-transform">
+                    <div class="text-6xl mb-4">🕵️‍♂️</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Pintar Mencari</h3>
+                    <p class="text-gray-600">Siswa mampu mengidentifikasi dan memisahkan Ide Pokok dan Ide Pendukung dalam paragraf.</p>
+                </div>
+            </div>
+            <div class="text-center mt-10">
+                <button onclick="navigate('pemantik')" class="btn-bouncy bg-edu-blue text-white py-3 px-8 rounded-full text-xl">Lanjut ke Pemantik <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </section>
+
+        <!-- ==================== MENU PERTANYAAN PEMANTIK ==================== -->
+        <section id="pemantik" class="spa-section section-hidden">
+            <h2 class="text-4xl font-bold text-center text-edu-pink mb-4">🤔 Mari Berpikir Sejenak...</h2>
+            <p class="text-center text-gray-600 mb-8 text-lg">Tarik nafas panjang... Hembuskan... Coba klik kartu di bawah ini untuk melihat jawabannya!</p>
+            
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto h-80">
+                <!-- Card 1 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped'); playSound('click')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-edu-yellow border-4 border-yellow-500 flex-col">
+                            <i class="fas fa-plane text-6xl text-yellow-800 mb-4 animate-wiggle"></i>
+                            <h3 class="text-2xl font-bold text-yellow-900">Pernahkah kamu bercerita tentang liburanmu kepada teman?</h3>
+                            <p class="text-yellow-800 mt-2 text-sm">(Klik kartu ini)</p>
+                        </div>
+                        <div class="flip-card-back bg-white border-4 border-edu-yellow flex-col">
+                            <i class="fas fa-star text-5xl text-edu-yellow mb-4"></i>
+                            <h3 class="text-xl font-bold text-gray-800">Pasti ada satu hal utama yang kamu ceritakan, kan?</h3>
+                            <p class="mt-2 text-gray-600">Nah, inti atau gagasan utama dari ceritamu itu yang disebut dengan <b>Ide Pokok</b>!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="flip-card" onclick="this.classList.toggle('flipped'); playSound('click')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front bg-edu-blue border-4 border-blue-500 flex-col">
+                            <i class="fas fa-camera text-6xl text-white mb-4 animate-wiggle"></i>
+                            <h3 class="text-2xl font-bold text-white">Lalu, bagaimana dengan detailnya? Seperti pergi dengan siapa atau naik apa?</h3>
+                            <p class="text-blue-100 mt-2 text-sm">(Klik kartu ini)</p>
+                        </div>
+                        <div class="flip-card-back bg-white border-4 border-edu-blue flex-col">
+                            <i class="fas fa-puzzle-piece text-5xl text-edu-blue mb-4"></i>
+                            <h3 class="text-xl font-bold text-gray-800">Detail cerita itu sangat penting agar cerita makin seru!</h3>
+                            <p class="mt-2 text-gray-600">Informasi tambahan yang menjelaskan ide pokok disebut <b>Ide Pendukung</b>.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-10">
+                <button onclick="navigate('materi')" class="btn-bouncy bg-edu-pink text-white py-3 px-8 rounded-full text-xl">Masuk ke Materi <i class="fas fa-book"></i></button>
+            </div>
+        </section>
+
+        <!-- ==================== MENU MATERI BELAJAR ==================== -->
+        <section id="materi" class="spa-section section-hidden">
+            <h2 class="text-4xl font-bold text-center text-edu-purple mb-6">📚 Buku Pintar Detektif</h2>
+            
+            <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border-4 border-edu-purple">
+                <!-- Tab Headers -->
+                <div class="flex flex-wrap bg-edu-purple text-white">
+                    <button onclick="switchTab('tab-arti')" id="btn-tab-arti" class="flex-1 py-4 font-bold text-lg hover:bg-purple-600 bg-purple-700 transition-colors">1. Arti Kata Baru</button>
+                    <button onclick="switchTab('tab-pengertian')" id="btn-tab-pengertian" class="flex-1 py-4 font-bold text-lg hover:bg-purple-600 transition-colors">2. Pengertian & Ciri</button>
+                    <button onclick="switchTab('tab-contoh')" id="btn-tab-contoh" class="flex-1 py-4 font-bold text-lg hover:bg-purple-600 transition-colors">3. Contoh Paragraf</button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="p-6 md:p-8">
+                    <!-- Tab 1 -->
+                    <div id="tab-arti" class="tab-content">
+                        <h3 class="text-2xl font-bold text-edu-purple mb-4"><i class="fas fa-search"></i> Menemukan Arti Kata Baru</h3>
+                        <p class="mb-4 text-lg">Sebelum mencari ide pokok, kita harus mengerti isi cerita. Kadang ada kata baru yang belum kita tahu artinya.</p>
+                        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+                            <ul class="space-y-3">
+                                <li><b>Paragraf:</b> Kumpulan kalimat yang saling berhubungan dan membentuk satu ide pokok.</li>
+                                <li><b>Kalimat Utama:</b> Kalimat yang mengandung ide pokok.</li>
+                                <li><b>Kalimat Penjelas:</b> Kalimat yang berisi rincian atau ide pendukung.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2 -->
+                    <div id="tab-pengertian" class="tab-content hidden">
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-yellow-50 p-5 rounded-2xl border-2 border-edu-yellow">
+                                <h3 class="text-2xl font-bold text-yellow-700 mb-2"><i class="fas fa-crown"></i> Ide Pokok</h3>
+                                <p class="mb-2">Gagasan utama, inti, atau topik bahasan dari sebuah paragraf.</p>
+                                <hr class="border-yellow-200 my-2">
+                                <b>Ciri-ciri:</b>
+                                <ul class="list-disc ml-5 mt-1">
+                                    <li>Merupakan inti permasalahan.</li>
+                                    <li>Bisa berdiri sendiri.</li>
+                                    <li>Sifatnya umum.</li>
+                                    <li>Bisa di awal, akhir, atau awal & akhir paragraf.</li>
+                                </ul>
+                            </div>
+                            <div class="bg-blue-50 p-5 rounded-2xl border-2 border-edu-blue">
+                                <h3 class="text-2xl font-bold text-blue-700 mb-2"><i class="fas fa-sitemap"></i> Ide Pendukung</h3>
+                                <p class="mb-2">Informasi tambahan yang menjelaskan atau merinci ide pokok.</p>
+                                <hr class="border-blue-200 my-2">
+                                <b>Ciri-ciri:</b>
+                                <ul class="list-disc ml-5 mt-1">
+                                    <li>Berupa penjelasan rincian, contoh, atau bukti.</li>
+                                    <li>Tidak bisa berdiri sendiri (harus ada ide pokok).</li>
+                                    <li>Sifatnya lebih khusus/spesifik.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3 -->
+                    <div id="tab-contoh" class="tab-content hidden">
+                        <h3 class="text-2xl font-bold text-edu-purple mb-4">Bedah Paragraf</h3>
+                        <div class="bg-gray-100 p-6 rounded-2xl text-lg leading-relaxed shadow-inner">
+                            <span class="bg-yellow-300 px-2 py-1 rounded font-bold">Kelinci adalah hewan peliharaan yang sangat menggemaskan.</span> 
+                            <span class="bg-blue-200 px-2 py-1 rounded">Bulunya sangat halus dan tebal.</span> 
+                            <span class="bg-blue-200 px-2 py-1 rounded">Telinganya yang panjang membuatnya terlihat lucu.</span> 
+                            <span class="bg-blue-200 px-2 py-1 rounded">Apalagi saat ia melompat-lompat kesana-kemari mencari wortel.</span>
+                        </div>
+                        <div class="mt-4 flex flex-col md:flex-row gap-4">
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 bg-yellow-300 rounded"></div> = <b class="text-yellow-700">Ide Pokok</b>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="w-6 h-6 bg-blue-200 rounded"></div> = <b class="text-blue-700">Ide Pendukung</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+             <div class="text-center mt-8">
+                <button onclick="navigate('simulasi')" class="btn-bouncy bg-edu-purple text-white py-3 px-8 rounded-full text-xl">Lanjut Uji Coba <i class="fas fa-vial"></i></button>
+            </div>
+        </section>
+
+        <!-- ==================== MENU SIMULASI (Eksperimen DOM) ==================== -->
+        <section id="simulasi" class="spa-section section-hidden">
+            <h2 class="text-4xl font-bold text-center text-edu-green mb-4">🔬 Simulator Detektif Paragraf</h2>
+            <p class="text-center text-gray-600 mb-8">Klik setiap kalimat di bawah ini untuk menganalisis apakah itu Ide Pokok atau Ide Pendukung!</p>
+
+            <div class="max-w-3xl mx-auto bg-white p-8 rounded-[2rem] shadow-xl border-4 border-edu-green">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800">Teks Analisis: Kebersihan Kelas</h3>
+                    <button onclick="resetSimulation()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-full font-semibold text-sm transition-colors"><i class="fas fa-undo"></i> Ulangi</button>
+                </div>
+                
+                <div id="simulasi-text-container" class="text-xl leading-loose">
+                    <!-- Kalimat-kalimat akan digenerate via JS -->
+                </div>
+
+                <div class="mt-8 p-4 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+                    <h4 class="font-bold text-gray-700 mb-2">Hasil Analisis Mesin Scanner:</h4>
+                    <div id="simulasi-result" class="text-gray-500 italic">Belum ada kalimat yang discan. Klik kalimat di atas!</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MENU KUIS INTERAKTIF ==================== -->
+        <section id="kuis" class="spa-section section-hidden">
+            <h2 class="text-4xl font-bold text-center text-edu-blue mb-4">📝 Ujian Detektif Pintar</h2>
+            
+            <!-- Level Selector -->
+            <div id="quiz-menu" class="max-w-2xl mx-auto text-center">
+                <p class="text-xl mb-6">Pilih tingkat kesulitan misimu!</p>
+                <div class="grid gap-4 md:grid-cols-3">
+                    <button onclick="startQuiz('mudah')" class="btn-bouncy bg-edu-green text-white py-4 px-6 rounded-2xl font-bold text-xl">Bintang 1<br><span class="text-sm font-normal">Mudah</span></button>
+                    <button onclick="startQuiz('sedang')" class="btn-bouncy bg-edu-yellow text-yellow-900 py-4 px-6 rounded-2xl font-bold text-xl">Bintang 2<br><span class="text-sm font-normal">Sedang</span></button>
+                    <button onclick="startQuiz('sulit')" class="btn-bouncy bg-edu-pink text-white py-4 px-6 rounded-2xl font-bold text-xl">Bintang 3<br><span class="text-sm font-normal">Sulit</span></button>
+                </div>
+            </div>
+
+            <!-- Quiz Container -->
+            <div id="quiz-container" class="hidden max-w-3xl mx-auto bg-white p-6 md:p-8 rounded-[2rem] shadow-xl border-4 border-edu-blue">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="quiz-level-badge" class="bg-edu-blue text-white px-3 py-1 rounded-full text-sm font-bold">Level</span>
+                    <span id="quiz-progress" class="font-bold text-gray-600">Soal 1/10</span>
+                </div>
+                
+                <!-- Progress bar -->
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                    <div id="quiz-progress-bar" class="bg-edu-blue h-2.5 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+
+                <div id="quiz-question" class="text-xl md:text-2xl font-bold text-gray-800 mb-6">Pertanyaan muncul di sini?</div>
+                
+                <div id="quiz-options" class="flex flex-col gap-3">
+                    <!-- Options injected via JS -->
+                </div>
+
+                <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-xl text-center font-bold text-lg animate-bounce">
+                    <!-- Feedback injected via JS -->
+                </div>
+
+                <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden btn-bouncy bg-edu-blue text-white w-full py-4 mt-6 rounded-xl font-bold text-xl">Selanjutnya</button>
+            </div>
+
+            <!-- Quiz Result -->
+            <div id="quiz-result" class="hidden max-w-2xl mx-auto bg-white p-8 rounded-[2rem] shadow-xl border-4 border-edu-yellow text-center">
+                <h3 class="text-3xl font-bold text-gray-800 mb-2">Misi Selesai!</h3>
+                <div id="quiz-score" class="text-6xl font-bold text-edu-blue my-6">100</div>
+                <p id="quiz-message" class="text-xl mb-6 text-gray-600">Luar biasa! Kamu adalah detektif sejati.</p>
+                <div class="flex justify-center gap-4">
+                    <button onclick="document.getElementById('quiz-result').classList.add('hidden'); document.getElementById('quiz-menu').classList.remove('hidden');" class="btn-bouncy bg-gray-200 text-gray-700 py-3 px-6 rounded-full font-bold">Main Lagi</button>
+                    <button onclick="navigate('game')" class="btn-bouncy bg-orange-400 text-white py-3 px-6 rounded-full font-bold">Lanjut ke Game</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MENU GAMES ==================== -->
+        <section id="game" class="spa-section section-hidden">
+            <h2 class="text-4xl font-bold text-center text-orange-500 mb-4">🧺 Game: Keranjang Ide</h2>
+            <p class="text-center text-gray-600 mb-6 font-semibold">Tugas: Sebuah paragraf tentang kebersihan sekolah telah diacak!<br>Temukan 1 kalimat penentu (Ide Pokok) dan masukkan sisanya ke Ide Pendukung.</p>
+
+            <div class="max-w-4xl mx-auto flex flex-col md:flex-row gap-6">
+                <!-- Source Sentences -->
+                <div class="flex-1 bg-white p-4 rounded-3xl shadow-md border-4 border-gray-200 min-h-[300px] flex flex-col items-center">
+                    <h3 class="font-bold text-gray-700 mb-4">Tumpukan Kalimat (Acak)</h3>
+                    <div id="game-source-container" class="w-full flex flex-col gap-3">
+                        <!-- Cards injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Baskets -->
+                <div class="flex-1 flex flex-col gap-4">
+                    <div id="basket-pokok" onclick="handleBasketClick('pokok')" class="flex-1 bg-yellow-50 border-4 border-dashed border-edu-yellow rounded-3xl p-4 flex flex-col items-center cursor-pointer hover:bg-yellow-100 transition-colors">
+                        <div class="text-4xl mb-2">👑</div>
+                        <h3 class="font-bold text-yellow-800 mb-2">Ide Pokok</h3>
+                        <div id="drop-pokok" class="w-full flex flex-col gap-2 min-h-[100px]"></div>
+                    </div>
+                    
+                    <div id="basket-pendukung" onclick="handleBasketClick('pendukung')" class="flex-1 bg-blue-50 border-4 border-dashed border-edu-blue rounded-3xl p-4 flex flex-col items-center cursor-pointer hover:bg-blue-100 transition-colors">
+                        <div class="text-4xl mb-2">🧩</div>
+                        <h3 class="font-bold text-blue-800 mb-2">Ide Pendukung</h3>
+                        <div id="drop-pendukung" class="w-full flex flex-col gap-2 min-h-[100px]"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-8">
+                <button onclick="checkGameResult()" class="btn-bouncy bg-orange-500 text-white py-3 px-8 rounded-full font-bold text-xl">Cek Jawaban <i class="fas fa-check-circle"></i></button>
+                <div id="game-feedback" class="mt-4 font-bold text-xl h-8"></div>
+            </div>
+        </section>
+
+        <!-- ==================== MENU KESIMPULAN ==================== -->
+        <section id="kesimpulan" class="spa-section section-hidden">
+            <h2 class="text-4xl font-bold text-center text-teal-500 mb-8">🌟 Kesimpulan Hari Ini</h2>
+            
+            <div class="max-w-3xl mx-auto bg-white rounded-3xl p-8 shadow-xl border-4 border-teal-400">
+                <ul class="space-y-6 text-lg">
+                    <li class="flex items-start gap-4">
+                        <div class="bg-teal-100 text-teal-600 rounded-full p-2 mt-1"><i class="fas fa-check"></i></div>
+                        <div><b>Ide Pokok</b> adalah gagasan utama atau inti dari sebuah paragraf. Tanpa ide pokok, paragraf tidak memiliki arah cerita.</div>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <div class="bg-teal-100 text-teal-600 rounded-full p-2 mt-1"><i class="fas fa-check"></i></div>
+                        <div><b>Ide Pendukung</b> adalah kalimat-kalimat yang menjelaskan, merinci, atau memberi contoh untuk memperjelas ide pokok.</div>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <div class="bg-teal-100 text-teal-600 rounded-full p-2 mt-1"><i class="fas fa-check"></i></div>
+                        <div>Cara termudah menemukannya adalah dengan bertanya: <i>"Paragraf ini sebenarnya sedang membicarakan apa secara umum?"</i> Itulah ide pokoknya!</div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==================== MENU PAPAN REFLEKSI ==================== -->
+        <section id="refleksi" class="spa-section section-hidden">
+            <h2 class="text-4xl font-bold text-center text-rose-500 mb-4">📝 Papan Refleksi Kita</h2>
+            <p class="text-center text-gray-600 mb-8">Bagaimana perasaanmu belajar hari ini? Tulis di sticky notes virtual!</p>
+
+            <div class="max-w-5xl mx-auto flex flex-col md:flex-row gap-8">
+                <!-- Form Input -->
+                <div class="w-full md:w-1/3 bg-white p-6 rounded-3xl shadow-lg border-4 border-rose-200 h-fit">
+                    <h3 class="font-bold text-xl mb-4 text-gray-800">Tulis Jurnalmu</h3>
+                    <input type="text" id="ref-nama" placeholder="Nama Kamu" class="w-full mb-4 p-3 rounded-xl border-2 border-gray-200 focus:border-rose-400 outline-none">
+                    
+                    <p class="font-semibold text-gray-700 mb-2">Perasaanmu:</p>
+                    <div class="flex gap-2 mb-4 justify-between">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="emoji" value="😀" class="hidden peer" checked>
+                            <div class="text-3xl peer-checked:bg-rose-100 peer-checked:scale-125 rounded-full p-1 transition-transform">😀</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="emoji" value="🤩" class="hidden peer">
+                            <div class="text-3xl peer-checked:bg-rose-100 peer-checked:scale-125 rounded-full p-1 transition-transform">🤩</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="emoji" value="🤔" class="hidden peer">
+                            <div class="text-3xl peer-checked:bg-rose-100 peer-checked:scale-125 rounded-full p-1 transition-transform">🤔</div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="emoji" value="🤯" class="hidden peer">
+                            <div class="text-3xl peer-checked:bg-rose-100 peer-checked:scale-125 rounded-full p-1 transition-transform">🤯</div>
+                        </label>
+                    </div>
+
+                    <textarea id="ref-pesan" rows="3" placeholder="Apa yang kamu pelajari hari ini?" class="w-full mb-4 p-3 rounded-xl border-2 border-gray-200 focus:border-rose-400 outline-none resize-none"></textarea>
+                    
+                    <button onclick="submitRefleksi()" class="btn-bouncy w-full bg-rose-400 text-white py-3 rounded-xl font-bold">Tempel di Papan!</button>
+                    <p class="text-xs text-gray-400 mt-2 text-center">*Tersimpan secara lokal (Simulasi Backend)</p>
+                </div>
+
+                <!-- Papan Sticky Notes -->
+                <div class="w-full md:w-2/3 bg-amber-700 p-4 md:p-6 rounded-xl shadow-inner min-h-[400px] border-8 border-amber-900 relative" style="background-image: url('https://www.transparenttextures.com/patterns/cork-board.png');">
+                    <div id="papan-notes" class="flex flex-wrap gap-4 items-start content-start">
+                        <!-- Notes injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-edu-dark text-white text-center py-6 mt-auto rounded-t-3xl">
+        <div class="max-w-4xl mx-auto flex flex-col items-center gap-2">
+            <a href="https://ibb.co.com/tT2SG4Jj" target="_blank">
+                <img src="https://i.ibb.co.com/W4zQh628/044f42bc-0679-429c-8b7d-dda1948f4b3a.png" alt="Logo RUMPI" class="h-10 w-10 object-contain filter brightness-0 invert" border="0">
+            </a>
+            <p class="font-bold">Media Pembelajaran Interaktif</p>
+            <p class="text-sm text-gray-400">© 2026 by Rohmatun Ni’mah, S.Pd., Gr.</p>
+        </div>
+    </footer>
+
+    <script>
+        /* ==================== AUDIO SYNTHESIZER ==================== */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let isAudioEnabled = true;
+
+        function toggleAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            const btn = document.getElementById('btnAudio');
+            if(isAudioEnabled) {
+                btn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                btn.classList.replace('bg-gray-400', 'bg-edu-yellow');
+                playSound('click');
+            } else {
+                btn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                btn.classList.replace('bg-edu-yellow', 'bg-gray-400');
+            }
+        }
+
+        function playSound(type) {
+            if (!isAudioEnabled || audioCtx.state === 'suspended') return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(800, audioCtx.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.1);
+            } else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, audioCtx.currentTime); // A4
+                osc.frequency.setValueAtTime(554.37, audioCtx.currentTime + 0.1); // C#5
+                osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.2); // E5
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } else if (type === 'win') {
+                // Chord C Major
+                [261.63, 329.63, 392.00].forEach(freq => {
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = 'sine';
+                    o.frequency.value = freq;
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    g.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1);
+                    o.start();
+                    o.stop(audioCtx.currentTime + 1);
+                });
+            }
+        }
+
+        // Resume AudioContext on first user interaction (Browser policy)
+        document.body.addEventListener('click', () => {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }, { once: true });
+
+
+        /* ==================== SISTEM NAVIGASI (SPA) ==================== */
+        function navigate(sectionId) {
+            playSound('click');
+            const sections = document.querySelectorAll('.spa-section');
+            sections.forEach(sec => sec.classList.add('section-hidden'));
+            document.getElementById(sectionId).classList.remove('section-hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Re-init specific sections
+            if(sectionId === 'simulasi') resetSimulation();
+            if(sectionId === 'game') initGame();
+            if(sectionId === 'refleksi') loadRefleksi();
+        }
+
+
+        /* ==================== MATERI TABS ==================== */
+        function switchTab(tabId) {
+            playSound('click');
+            // Hide all contents
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Reset all buttons
+            document.querySelectorAll('[id^="btn-tab-"]').forEach(el => {
+                el.classList.remove('bg-purple-700');
+                el.classList.add('bg-edu-purple');
+            });
+            // Show active tab
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById('btn-' + tabId).classList.add('bg-purple-700');
+            document.getElementById('btn-' + tabId).classList.remove('bg-edu-purple');
+        }
+
+
+        /* ==================== SIMULASI DETEKTIF ==================== */
+        const simulasiData = [
+            { text: "1. Kucingku yang bernama Belang sangat pintar.", type: "pokok" },
+            { text: "2. Ia selalu membuang kotoran di kotak pasirnya.", type: "pendukung" },
+            { text: "3. Setiap pagi ia membangunkan aku dengan jilatannya.", type: "pendukung" },
+            { text: "4. Bahkan, ia bisa membuka pintu kamarku sendiri.", type: "pendukung" }
+        ];
+
+        function resetSimulation() {
+            const container = document.getElementById('simulasi-text-container');
+            const result = document.getElementById('simulasi-result');
+            container.innerHTML = '';
+            result.innerHTML = 'Belum ada kalimat yang discan. Klik kalimat di atas!';
+            result.className = 'text-gray-500 italic font-medium';
+
+            simulasiData.forEach((item, index) => {
+                const span = document.createElement('span');
+                span.className = 'inline-block mr-2 mb-2 p-2 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors border-2 border-transparent hover:border-gray-300';
+                span.innerText = item.text;
+                span.onclick = () => scanKalimat(span, item.type, item.text);
+                container.appendChild(span);
+            });
+        }
+
+        function scanKalimat(element, type, text) {
+            playSound('click');
+            // Reset all highlights
+            const siblings = document.getElementById('simulasi-text-container').children;
+            for(let el of siblings) { el.classList.remove('bg-yellow-300', 'bg-blue-200', 'border-yellow-500', 'border-blue-500', 'font-bold'); }
+            
+            const result = document.getElementById('simulasi-result');
+            if (type === 'pokok') {
+                element.classList.add('bg-yellow-300', 'border-yellow-500', 'font-bold');
+                result.innerHTML = `✅ <b>Ide Pokok!</b><br>Kalimat "${text.substring(3)}" merupakan inti dari paragraf ini yang menceritakan kepintaran kucing Belang.`;
+                result.className = 'text-yellow-700 bg-yellow-50 p-3 rounded-xl border border-yellow-200 mt-2';
+                playSound('correct');
+            } else {
+                element.classList.add('bg-blue-200', 'border-blue-500');
+                result.innerHTML = `ℹ️ <b>Ide Pendukung</b><br>Kalimat "${text.substring(3)}" hanya memberikan bukti atau penjelasan tambahan tentang bagaimana pintarnya si Belang.`;
+                result.className = 'text-blue-700 bg-blue-50 p-3 rounded-xl border border-blue-200 mt-2';
+            }
+        }
+
+
+        /* ==================== KUIS INTERAKTIF ==================== */
+        // Database 30 Soal
+        const dbSoal = {
+            mudah: [
+                { q: "Apa nama lain dari ide pokok?", o: ["Ide pendukung", "Gagasan utama", "Kalimat penjelas", "Judul cerita"], a: 1 },
+                { q: "Dimana ide pokok biasanya paling sering ditemukan?", o: ["Di tengah kalimat", "Di awal atau akhir paragraf", "Di luar teks", "Di daftar isi"], a: 1 },
+                { q: "Fungsi ide pendukung adalah untuk...", o: ["Menjelaskan ide pokok", "Mengganti ide pokok", "Membuat cerita menjadi bosan", "Menghapus ide utama"], a: 0 },
+                { q: "Sebuah paragraf yang baik memiliki...", o: ["Banyak ide pokok", "Satu ide pokok saja", "Tidak ada ide pokok", "Hanya ide pendukung"], a: 1 },
+                { q: "Kalimat yang mengandung ide pokok disebut...", o: ["Kalimat utama", "Kalimat penjelas", "Kalimat tanya", "Kalimat perintah"], a: 0 },
+                { q: "Kata 'besar' memiliki arti...", o: ["Kecil", "Tidak kecil ukurannya", "Panjang", "Pendek"], a: 1 },
+                { q: "Inti permasalahan dalam sebuah cerita disebut...", o: ["Amanat", "Ide pokok", "Tokoh", "Latar"], a: 1 },
+                { q: "Ide pendukung biasanya berisi...", o: ["Rincian atau contoh", "Inti cerita", "Judul", "Nama penulis"], a: 0 },
+                { q: "Mana yang merupakan ide pokok? (A) Budi suka makan buah. (B) Ia suka mangga.", o: ["Kalimat A", "Kalimat B", "Keduanya", "Bukan keduanya"], a: 0 },
+                { q: "Jika ide pokoknya 'Cuaca hari ini panas', maka ide pendukung yang tepat adalah...", o: ["Aku pakai jaket tebal", "Matahari bersinar terik", "Hujan turun deras", "Salju menutupi jalan"], a: 1 }
+            ],
+            sedang: [
+                { q: "Baca: (1) Hutan kota sangat bermanfaat. (2) Ia bisa menyerap polusi. (3) Selain itu menjadi tempat rekreasi. Ide pokok ada di kalimat...", o: ["1", "2", "3", "Semuanya"], a: 0 },
+                { q: "Dari teks di atas, kalimat 2 dan 3 disebut...", o: ["Gagasan utama", "Ide pendukung", "Kesimpulan", "Pembuka"], a: 1 },
+                { q: "Ide pokok: 'Manfaat sayur bayam'. Ide pendukung yang salah adalah...", o: ["Bayam mengandung zat besi", "Bayam membuat mata sehat", "Bayam rasanya sangat manis seperti permen", "Bayam mudah ditanam"], a: 2 },
+                { q: "Apa ciri kalimat utama?", o: ["Sangat panjang", "Bersifat umum", "Selalu berisi angka", "Sulit dipahami"], a: 1 },
+                { q: "Apa ciri kalimat penjelas?", o: ["Bersifat khusus/rinci", "Bisa berdiri sendiri", "Selalu di awal", "Hanya ada satu"], a: 0 },
+                { q: "Teks: 'Susu baik untuk tulang. Banyak kalsium di dalamnya.' Ide pokoknya?", o: ["Tulang itu keras", "Kalsium susu", "Manfaat susu untuk tulang", "Susu warnanya putih"], a: 2 },
+                { q: "Teks: 'Rani anak rajin. Ia selalu bangun pagi. Ia juga selalu mengerjakan PR.' Berapa jumlah ide pendukungnya?", o: ["1", "2", "3", "0"], a: 1 },
+                { q: "Kata 'rajin' pada teks di atas artinya...", o: ["Suka bermalas-malasan", "Suka belajar/bekerja", "Pintar sekali", "Suka bermain"], a: 1 },
+                { q: "Jika paragraf kehilangan ide pokok, maka paragraf itu menjadi...", o: ["Lebih bagus", "Tidak jelas arah ceritanya", "Sangat rinci", "Mudah dibaca"], a: 1 },
+                { q: "Kalimat penjelas bergantung pada...", o: ["Paragraf lain", "Ide pokok", "Judul buku", "Gambar"], a: 1 }
+            ],
+            sulit: [
+                { q: "Teks: (1) Tadi malam hujan sangat deras. (2) Halaman rumahku kebanjiran. (3) Akibatnya, banyak jalanan yang tergenang air hari ini. Ide pokoknya?", o: ["Hujan deras tadi malam", "Jalanan tergenang", "Rumah kebanjiran", "Cuaca hari ini"], a: 0 },
+                { q: "Kata 'tergenang' pada teks memiliki arti...", o: ["Kering", "Tertutup air yang berhenti mengalir", "Air terjun", "Menguap"], a: 1 },
+                { q: "Teks: Membaca buku memperluas wawasan. Dengan membaca, kita tahu ilmu baru. Buku adalah jendela dunia. Ide pokok teks ini tentang...", o: ["Buku jendela dunia", "Manfaat membaca buku", "Ilmu baru", "Membeli buku"], a: 1 },
+                { q: "Paragraf deduktif adalah paragraf yang ide pokoknya berada di...", o: ["Awal", "Akhir", "Tengah", "Menyebar"], a: 0 },
+                { q: "Teks: Oleh karena itu, menjaga kebersihan gigi sangatlah penting. Ini contoh ide pokok di posisi...", o: ["Awal", "Akhir (Induktif)", "Campuran", "Tengah"], a: 1 },
+                { q: "Manakah yang bukan merupakan cara menemukan ide pokok?", o: ["Membaca keseluruhan teks", "Mencari kalimat utama", "Membaca huruf terakhir tiap kata", "Mencatat hal-hal penting"], a: 2 },
+                { q: "Ide pokok sering juga diartikan sebagai...", o: ["Tema cerita", "Plot cerita", "Topik bahasan", "Pesan moral"], a: 2 },
+                { q: "Teks: Sampah plastik susah terurai. Butuh ratusan tahun agar hancur. Ini merusak lingkungan. Arti kata 'terurai'?", o: ["Hancur lebur kembali ke alam", "Terbang ke udara", "Menjadi baru", "Mengeras"], a: 0 },
+                { q: "Mengapa satu paragraf tidak boleh ada 2 ide pokok yang berbeda?", o: ["Agar pembaca tidak bingung (fokus 1 topik)", "Karena kertasnya tidak muat", "Aturan dari pemerintah", "Biar cepat selesai membacanya"], a: 0 },
+                { q: "Bagaimana cara mengubah ide pokok menjadi paragraf utuh?", o: ["Menulis ulang ide pokok 5 kali", "Menambahkan kalimat-kalimat pendukung/penjelas", "Menambahkan gambar", "Dihapus saja"], a: 1 }
+            ]
+        };
+
+        let currentQuiz = [];
+        let quizIndex = 0;
+        let quizScore = 0;
+        let selectedAnswer = -1;
+        let isAnswered = false;
+
+        function startQuiz(level) {
+            playSound('click');
+            document.getElementById('quiz-menu').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            
+            // Set Badge
+            const badge = document.getElementById('quiz-level-badge');
+            badge.innerText = `Level ${level.charAt(0).toUpperCase() + level.slice(1)}`;
+            if(level==='mudah') badge.className = 'bg-edu-green text-white px-3 py-1 rounded-full text-sm font-bold';
+            if(level==='sedang') badge.className = 'bg-edu-yellow text-yellow-900 px-3 py-1 rounded-full text-sm font-bold';
+            if(level==='sulit') badge.className = 'bg-edu-pink text-white px-3 py-1 rounded-full text-sm font-bold';
+
+            currentQuiz = [...dbSoal[level]]; // Salin array agar bisa diacak jika perlu (saat ini berurutan)
+            quizIndex = 0;
+            quizScore = 0;
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswered = false;
+            selectedAnswer = -1;
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            
+            const q = currentQuiz[quizIndex];
+            document.getElementById('quiz-progress').innerText = `Soal ${quizIndex + 1}/${currentQuiz.length}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / currentQuiz.length) * 100}%`;
+            document.getElementById('quiz-question').innerText = q.q;
+
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = '';
+            
+            q.o.forEach((opt, idx) => {
+                const label = document.createElement('label');
+                label.className = 'quiz-option cursor-pointer relative';
+                label.innerHTML = `
+                    <input type="radio" name="q_opt" value="${idx}" class="absolute opacity-0 w-0 h-0" onchange="selectAnswer(${idx})">
+                    <div id="opt-div-${idx}" class="w-full p-4 rounded-xl border-2 border-gray-200 bg-gray-50 text-lg font-medium transition-all hover:bg-gray-100 flex items-center gap-3">
+                        <div class="w-6 h-6 rounded-full border-2 border-gray-400 flex items-center justify-center font-bold text-xs" id="opt-circle-${idx}"></div>
+                        ${opt}
+                    </div>
+                `;
+                optContainer.appendChild(label);
+            });
+        }
+
+        function selectAnswer(idx) {
+            if (isAnswered) return; // Prevent changing after submit (if button was clicked)
+            playSound('click');
+            selectedAnswer = idx;
+            
+            // Visual update radio custom
+            document.querySelectorAll('[id^="opt-circle-"]').forEach(el => {
+                el.classList.remove('bg-yellow-500', 'border-yellow-600', 'text-white');
+                el.innerHTML = '';
+            });
+            const circle = document.getElementById(`opt-circle-${idx}`);
+            circle.classList.add('bg-yellow-500', 'border-yellow-600', 'text-white');
+            circle.innerHTML = '✓';
+
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+            document.getElementById('quiz-next-btn').innerText = "Cek Jawaban";
+            document.getElementById('quiz-next-btn').onclick = checkAnswer;
+        }
+
+        function checkAnswer() {
+            if (selectedAnswer === -1) return;
+            isAnswered = true;
+            
+            const q = currentQuiz[quizIndex];
+            const isCorrect = (selectedAnswer === q.a);
+            const feedback = document.getElementById('quiz-feedback');
+            
+            const correctDiv = document.getElementById(`opt-div-${q.a}`);
+            const selectedDiv = document.getElementById(`opt-div-${selectedAnswer}`);
+
+            if (isCorrect) {
+                playSound('correct');
+                quizScore += 10;
+                feedback.innerHTML = "✅ Tepat Sekali!";
+                feedback.className = "mt-6 p-3 rounded-xl text-center font-bold text-lg animate-bounce bg-green-100 text-green-700";
+                correctDiv.classList.replace('bg-gray-50', 'bg-green-200');
+                correctDiv.classList.replace('border-gray-200', 'border-green-500');
+            } else {
+                playSound('wrong');
+                feedback.innerHTML = "❌ Kurang Tepat. Jawaban benar ditandai warna hijau.";
+                feedback.className = "mt-6 p-3 rounded-xl text-center font-bold text-lg animate-bounce bg-red-100 text-red-700";
+                selectedDiv.classList.replace('bg-gray-50', 'bg-red-200');
+                selectedDiv.classList.replace('border-gray-200', 'border-red-500');
+                correctDiv.classList.replace('bg-gray-50', 'bg-green-200');
+                correctDiv.classList.replace('border-gray-200', 'border-green-500');
+            }
+
+            feedback.classList.remove('hidden');
+            
+            const btn = document.getElementById('quiz-next-btn');
+            if (quizIndex < currentQuiz.length - 1) {
+                btn.innerText = "Soal Berikutnya";
+                btn.onclick = nextQuestion;
+            } else {
+                btn.innerText = "Lihat Hasil Akhir";
+                btn.onclick = showQuizResult;
+            }
+        }
+
+        function nextQuestion() {
+            quizIndex++;
+            renderQuestion();
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            const resultBox = document.getElementById('quiz-result');
+            resultBox.classList.remove('hidden');
+            
+            document.getElementById('quiz-score').innerText = quizScore;
+            const msg = document.getElementById('quiz-message');
+            
+            if (quizScore >= 80) {
+                msg.innerText = "Luar biasa! Kamu adalah detektif paragraf sejati!";
+                playSound('win');
+                triggerConfetti();
+            } else if (quizScore >= 50) {
+                msg.innerText = "Kerja bagus! Sedikit latihan lagi kamu pasti bisa jadi ahli.";
+            } else {
+                msg.innerText = "Jangan menyerah! Coba baca kembali materinya ya.";
+            }
+        }
+
+        function triggerConfetti() {
+            var duration = 3 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+
+        /* ==================== GAME: KERANJANG IDE ==================== */
+        // Mekanisme: Click-to-select lalu Click-to-basket untuk dukungan mobile touch yang lebih baik dari drag-drop HTML5.
+        const gameData = [
+            { id: "g1", text: "Menjaga kebersihan lingkungan sekolah merupakan tanggung jawab seluruh warga sekolah.", type: "pokok" },
+            { id: "g2", text: "Dengan lingkungan yang bersih, suasana belajar akan menjadi jauh lebih nyaman.", type: "pendukung" },
+            { id: "g3", text: "Selain itu, halaman bebas sampah dapat mencegah munculnya berbagai sumber penyakit.", type: "pendukung" },
+            { id: "g4", text: "Guru dan staf sekolah juga harus memberikan teladan dalam menjaga kerapian area sekolah.", type: "pendukung" },
+            { id: "g5", text: "Oleh karena itu, semua siswa diwajibkan selalu membuang sampah pada tempatnya.", type: "pendukung" }
+        ];
+
+        let selectedGameItem = null;
+
+        function initGame() {
+            const source = document.getElementById('game-source-container');
+            const dropPokok = document.getElementById('drop-pokok');
+            const dropPend = document.getElementById('drop-pendukung');
+            
+            source.innerHTML = '';
+            dropPokok.innerHTML = '';
+            dropPend.innerHTML = '';
+            document.getElementById('game-feedback').innerHTML = '';
+            selectedGameItem = null;
+
+            // Mengacak array kalimat agar posisinya selalu berubah setiap kali dimainkan
+            const shuffled = [...gameData].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(item => {
+                const card = document.createElement('div');
+                card.id = item.id;
+                card.className = 'game-card bg-white border-2 border-gray-300 p-3 rounded-xl cursor-pointer text-center font-medium shadow-sm hover:border-orange-400 transition-all select-none';
+                card.innerText = item.text;
+                card.dataset.type = item.type;
+                card.onclick = (e) => selectGameItem(e, card);
+                source.appendChild(card);
+            });
+        }
+
+        function selectGameItem(e, card) {
+            e.stopPropagation(); // Prevent bubbling to basket
+            playSound('click');
+            
+            // Unselect previous
+            if(selectedGameItem) {
+                selectedGameItem.classList.remove('ring-4', 'ring-orange-400', 'scale-105', 'z-10');
+            }
+            
+            // Toggle selection if same card clicked
+            if(selectedGameItem === card) {
+                selectedGameItem = null;
+                return;
+            }
+
+            selectedGameItem = card;
+            card.classList.add('ring-4', 'ring-orange-400', 'scale-105', 'z-10');
+        }
+
+        function handleBasketClick(basketType) {
+            if (!selectedGameItem) {
+                // Hint if they click basket without selecting
+                const fb = document.getElementById('game-feedback');
+                fb.innerText = "Klik kalimatnya dulu, baru klik keranjang!";
+                fb.className = "mt-4 font-bold text-xl text-orange-500 animate-pulse";
+                setTimeout(()=> fb.innerText="", 2000);
+                return;
+            }
+
+            playSound('click');
+            const targetDrop = document.getElementById(`drop-${basketType}`);
+            
+            // Remove selection styling
+            selectedGameItem.classList.remove('ring-4', 'ring-orange-400', 'scale-105', 'z-10');
+            
+            // Style based on basket
+            if(basketType === 'pokok') {
+                selectedGameItem.className = 'game-card bg-yellow-100 border-2 border-yellow-400 p-2 rounded-xl cursor-pointer text-center text-sm mb-1 shadow-sm';
+            } else {
+                selectedGameItem.className = 'game-card bg-blue-100 border-2 border-blue-400 p-2 rounded-xl cursor-pointer text-center text-sm mb-1 shadow-sm';
+            }
+
+            // Move element
+            targetDrop.appendChild(selectedGameItem);
+            selectedGameItem = null; // Reset selection
+        }
+
+        function checkGameResult() {
+            const pokoks = document.getElementById('drop-pokok').children;
+            const pends = document.getElementById('drop-pendukung').children;
+            const source = document.getElementById('game-source-container').children;
+            const fb = document.getElementById('game-feedback');
+
+            if (source.length > 0) {
+                fb.innerText = "Belum selesai! Masukkan semua kalimat ke keranjang.";
+                fb.className = "mt-4 font-bold text-xl text-red-500";
+                playSound('wrong');
+                return;
+            }
+
+            let correct = 0;
+            // Cek keranjang Pokok
+            for(let el of pokoks) { if(el.dataset.type === 'pokok') correct++; }
+            // Cek keranjang Pendukung
+            for(let el of pends) { if(el.dataset.type === 'pendukung') correct++; }
+
+            if (correct === gameData.length) {
+                fb.innerHTML = "HORE! Jawabanmu Benar Semua! 🎉";
+                fb.className = "mt-4 font-bold text-xl text-green-600 animate-bounce";
+                playSound('win');
+                triggerConfetti();
+            } else {
+                fb.innerHTML = `Ada yang masih keliru. (Benar ${correct}/${gameData.length})`;
+                fb.className = "mt-4 font-bold text-xl text-red-500";
+                playSound('wrong');
+            }
+        }
+
+
+        /* ==================== PAPAN REFLEKSI (Simulasi Backend GAS) ==================== */
+        // Catatan Backend: Untuk mengkoneksikan ke Google Apps Script nyata, 
+        // ganti fetch URL di bawah ini dengan URL Web App GAS.
+        // Format GAS function doGet/doPost harus menerima payload JSON dan menyimpan ke Spreadsheet.
+        
+        function loadRefleksi() {
+            const papan = document.getElementById('papan-notes');
+            papan.innerHTML = '';
+            // Load dari local storage simulasi
+            let notes = JSON.parse(localStorage.getItem('rumpi_refleksi') || '[]');
+            
+            if (notes.length === 0) {
+                // Dummy initial note
+                notes = [{nama: "Bu Guru Nia", emoji: "🤩", pesan: "Selamat belajar anak-anak hebat!", rot: -2, bg: "#feff9c"}];
+            }
+
+            notes.forEach(note => createStickyNote(note));
+        }
+
+        function createStickyNote(data) {
+            const papan = document.getElementById('papan-notes');
+            const el = document.createElement('div');
+            el.className = 'sticky-note p-4 w-40 min-h-[160px] flex flex-col font-sans relative';
+            el.style.backgroundColor = data.bg || '#feff9c';
+            el.style.transform = `rotate(${data.rot || 0}deg)`;
+            
+            el.innerHTML = `
+                <div class="text-3xl mb-1 text-center absolute -top-4 left-1/2 transform -translate-x-1/2 bg-white rounded-full shadow-sm p-1 border">📌</div>
+                <div class="text-2xl mt-2 mb-1">${data.emoji}</div>
+                <div class="text-sm font-bold border-b border-black/10 pb-1 mb-1 break-words">${data.nama}</div>
+                <div class="text-sm leading-tight flex-grow break-words text-gray-800">${data.pesan}</div>
+            `;
+            papan.appendChild(el);
+        }
+
+        function submitRefleksi() {
+            const nama = document.getElementById('ref-nama').value.trim();
+            const pesan = document.getElementById('ref-pesan').value.trim();
+            const emoji = document.querySelector('input[name="emoji"]:checked').value;
+            
+            if (!nama || !pesan) {
+                alert("Isi nama dan pesanmu dulu ya!");
+                return;
+            }
+
+            playSound('click');
+            
+            const bgs = ['#feff9c', '#ff7eb9', '#7afcff', '#ccff90']; // Kuning, Pink, Biru muda, Hijau muda
+            const rot = (Math.random() * 10) - 5; // -5 to 5 degree
+            
+            const newNote = {
+                nama: nama,
+                emoji: emoji,
+                pesan: pesan,
+                bg: bgs[Math.floor(Math.random() * bgs.length)],
+                rot: rot
+            };
+
+            // SIMULASI POST KE GOOGLE APPS SCRIPT
+            /*
+            fetch('URL_WEB_APP_GAS', {
+                method: 'POST',
+                body: JSON.stringify(newNote)
+            }).then(res => res.json()).then(data => console.log('Tersimpan di Sheet'));
+            */
+
+            // Simpan lokal
+            let notes = JSON.parse(localStorage.getItem('rumpi_refleksi') || '[]');
+            notes.unshift(newNote); // Tambah di awal
+            if(notes.length > 15) notes.pop(); // Batasi max 15 tampil
+            localStorage.setItem('rumpi_refleksi', JSON.stringify(notes));
+
+            // Kosongkan form
+            document.getElementById('ref-nama').value = '';
+            document.getElementById('ref-pesan').value = '';
+
+            // Render ulang
+            loadRefleksi();
+            playSound('correct');
+        }
+
+    </script>
+</body>
+</html>
